@@ -175,6 +175,8 @@ const RULE = {
 
 const engine = new ZenEngine();
 const decisionTable = engine.createDecision(RULE);
+// 타입을 보지 않는 코드에서도 통과증을 직접 만들지 못하게, 이 파일만 아는 값을 확인한다.
+const KEY = Symbol("login-lock");
 
 function checkInput(input: LoginLockInput) {
   if (!(typeof input.isLocked === "boolean")) throw new TypeError("규칙에 넣은 값이 잘못되었습니다: 잠겨 있음");
@@ -183,7 +185,7 @@ function checkInput(input: LoginLockInput) {
 }
 
 function checkResult(result: LoginLockResult) {
-  if (!((["로그인","거부","잠금","잠김"] as unknown[]).includes(result.outcome))) throw new TypeError("규칙의 결과이 잘못되었습니다: 결과");
+  if (!((["로그인","거부","잠금","잠김"] as unknown[]).includes(result.outcome))) throw new TypeError("규칙의 결과가 잘못되었습니다: 결과");
 }
 
 /** 규칙을 거쳐야만 받을 수 있는 통과증. 직접 만들 수 없다. */
@@ -191,7 +193,8 @@ export class LoginLockPass {
   readonly #subject: string;
   readonly result: LoginLockResult & { readonly outcome: "로그인" };
 
-  private constructor(subject: string, result: LoginLockResult & { readonly outcome: "로그인" }) {
+  private constructor(key: symbol, subject: string, result: LoginLockResult & { readonly outcome: "로그인" }) {
+    if (key !== KEY) throw new TypeError("통과증은 규칙을 거쳐야만 받을 수 있습니다.");
     this.#subject = subject;
     this.result = result;
   }
@@ -201,13 +204,18 @@ export class LoginLockPass {
     if (this.#subject !== subject) throw new Error("다른 대상의 통과증입니다.");
   }
 
-  static async decide(subject: string, input: LoginLockInput): Promise<LoginLockDecision> {
+  static async decide(subject: string, values: LoginLockInput): Promise<LoginLockDecision> {
+    if (typeof subject !== "string" || subject === "") {
+      throw new TypeError("누구의(무엇의) 판단인지 구분하는 값이 없습니다.");
+    }
+    // 검사한 값과 규칙에 넣는 값이 달라지지 않게 한 번만 읽어 둔다.
+    const input: LoginLockInput = { isLocked: values.isLocked, isPasswordCorrect: values.isPasswordCorrect, failures: values.failures };
     checkInput(input);
     const { result: raw } = await decisionTable.evaluate(input);
     const result = Object.freeze({ ...(raw as LoginLockResult) });
     checkResult(result);
     return result.outcome === "로그인"
-      ? { allowed: true, result, pass: new LoginLockPass(subject, result as LoginLockResult & { readonly outcome: "로그인" }) }
+      ? { allowed: true, result, pass: new LoginLockPass(KEY, subject, result as LoginLockResult & { readonly outcome: "로그인" }) }
       : { allowed: false, result };
   }
 }

@@ -79,14 +79,14 @@ const RULE = {
             "amount": ">= 50000",
             "isFirstPurchase": "true",
             "isBirthMonth": "true",
-            "percent": "20"
+            "percent": "25"
           },
           {
             "_id": "r3",
             "amount": ">= 50000",
             "isFirstPurchase": "false",
             "isBirthMonth": "true",
-            "percent": "20"
+            "percent": "25"
           },
           {
             "_id": "r4",
@@ -173,6 +173,8 @@ const RULE = {
 
 const engine = new ZenEngine();
 const decisionTable = engine.createDecision(RULE);
+// 타입을 보지 않는 코드에서도 통과증을 직접 만들지 못하게, 이 파일만 아는 값을 확인한다.
+const KEY = Symbol("coupon-discount");
 
 function checkInput(input: CouponDiscountInput) {
   if (!(Number.isInteger(input.amount) && input.amount >= 0)) throw new TypeError("규칙에 넣은 값이 잘못되었습니다: 주문 금액");
@@ -181,7 +183,7 @@ function checkInput(input: CouponDiscountInput) {
 }
 
 function checkResult(result: CouponDiscountResult) {
-  if (!(Number.isInteger(result.percent) && result.percent >= 0 && result.percent <= 100)) throw new TypeError("규칙의 결과이 잘못되었습니다: 할인율");
+  if (!(Number.isInteger(result.percent) && result.percent >= 0 && result.percent <= 100)) throw new TypeError("규칙의 결과가 잘못되었습니다: 할인율");
 }
 
 /** 규칙을 거쳐야만 받을 수 있는 통과증. 직접 만들 수 없다. */
@@ -189,7 +191,8 @@ export class CouponDiscountPass {
   readonly #subject: string;
   readonly result: CouponDiscountResult;
 
-  private constructor(subject: string, result: CouponDiscountResult) {
+  private constructor(key: symbol, subject: string, result: CouponDiscountResult) {
+    if (key !== KEY) throw new TypeError("통과증은 규칙을 거쳐야만 받을 수 있습니다.");
     this.#subject = subject;
     this.result = result;
   }
@@ -199,12 +202,17 @@ export class CouponDiscountPass {
     if (this.#subject !== subject) throw new Error("다른 대상의 통과증입니다.");
   }
 
-  static async decide(subject: string, input: CouponDiscountInput): Promise<CouponDiscountDecision> {
+  static async decide(subject: string, values: CouponDiscountInput): Promise<CouponDiscountDecision> {
+    if (typeof subject !== "string" || subject === "") {
+      throw new TypeError("누구의(무엇의) 판단인지 구분하는 값이 없습니다.");
+    }
+    // 검사한 값과 규칙에 넣는 값이 달라지지 않게 한 번만 읽어 둔다.
+    const input: CouponDiscountInput = { amount: values.amount, isFirstPurchase: values.isFirstPurchase, isBirthMonth: values.isBirthMonth };
     checkInput(input);
     const { result: raw } = await decisionTable.evaluate(input);
     const result = Object.freeze({ ...(raw as CouponDiscountResult) });
     checkResult(result);
-    return { allowed: true, result, pass: new CouponDiscountPass(subject, result as CouponDiscountResult) };
+    return { allowed: true, result, pass: new CouponDiscountPass(KEY, subject, result as CouponDiscountResult) };
   }
 }
 
