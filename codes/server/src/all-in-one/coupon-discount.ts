@@ -69,28 +69,35 @@ const RULE = {
         "rules": [
           {
             "_id": "r1",
-            "amount": "< 30000",
+            "amount": "< 50000",
             "isFirstPurchase": "",
             "isBirthMonth": "",
             "percent": "0"
           },
           {
             "_id": "r2",
-            "amount": ">= 30000",
-            "isFirstPurchase": "",
+            "amount": ">= 50000",
+            "isFirstPurchase": "true",
             "isBirthMonth": "true",
             "percent": "20"
           },
           {
             "_id": "r3",
-            "amount": ">= 30000",
+            "amount": ">= 50000",
+            "isFirstPurchase": "false",
+            "isBirthMonth": "true",
+            "percent": "20"
+          },
+          {
+            "_id": "r4",
+            "amount": ">= 50000",
             "isFirstPurchase": "true",
             "isBirthMonth": "false",
             "percent": "10"
           },
           {
-            "_id": "r4",
-            "amount": ">= 30000",
+            "_id": "r5",
+            "amount": ">= 50000",
             "isFirstPurchase": "false",
             "isBirthMonth": "false",
             "percent": "0"
@@ -158,7 +165,8 @@ const RULE = {
       "r1": [],
       "r2": [],
       "r3": [],
-      "r4": []
+      "r4": [],
+      "r5": []
     }
   }
 };

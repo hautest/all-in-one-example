@@ -47,28 +47,35 @@
         "rules": [
           {
             "_id": "r1",
-            "amount": "< 30000",
+            "amount": "< 50000",
             "isFirstPurchase": "",
             "isBirthMonth": "",
             "percent": "0"
           },
           {
             "_id": "r2",
-            "amount": ">= 30000",
-            "isFirstPurchase": "",
+            "amount": ">= 50000",
+            "isFirstPurchase": "true",
             "isBirthMonth": "true",
             "percent": "20"
           },
           {
             "_id": "r3",
-            "amount": ">= 30000",
+            "amount": ">= 50000",
+            "isFirstPurchase": "false",
+            "isBirthMonth": "true",
+            "percent": "20"
+          },
+          {
+            "_id": "r4",
+            "amount": ">= 50000",
             "isFirstPurchase": "true",
             "isBirthMonth": "false",
             "percent": "10"
           },
           {
-            "_id": "r4",
-            "amount": ">= 30000",
+            "_id": "r5",
+            "amount": ">= 50000",
             "isFirstPurchase": "false",
             "isBirthMonth": "false",
             "percent": "0"
@@ -102,7 +109,9 @@
   ],
   "allInOne": {
     "name": "쿠폰 할인",
-    "usedBy": ["server"],
+    "usedBy": [
+      "server"
+    ],
     "conditions": [
       {
         "field": "amount",
@@ -134,10 +143,14 @@
       "r1": [
         {
           "spec": "specs/coupon.md",
-          "text": "쿠폰은 주문 금액이 3만 원 이상일 때만 쓸 수 있다."
+          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
         }
       ],
       "r2": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
+        },
         {
           "spec": "specs/coupon.md",
           "text": "생일인 달에는 20% 할인한다."
@@ -150,10 +163,28 @@
       "r3": [
         {
           "spec": "specs/coupon.md",
-          "text": "첫 구매는 10% 할인한다."
+          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
+        },
+        {
+          "spec": "specs/coupon.md",
+          "text": "생일인 달에는 20% 할인한다."
         }
       ],
       "r4": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
+        },
+        {
+          "spec": "specs/coupon.md",
+          "text": "첫 구매는 10% 할인한다."
+        }
+      ],
+      "r5": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
+        },
         {
           "spec": "specs/coupon.md",
           "text": "첫 구매는 10% 할인한다."
