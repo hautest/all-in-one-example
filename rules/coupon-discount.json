@@ -1,0 +1,168 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "input",
+      "name": "조건",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "table",
+      "name": "쿠폰 할인",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "amount",
+            "name": "주문 금액",
+            "field": "amount"
+          },
+          {
+            "id": "isFirstPurchase",
+            "name": "첫 구매",
+            "field": "isFirstPurchase"
+          },
+          {
+            "id": "isBirthMonth",
+            "name": "생일인 달",
+            "field": "isBirthMonth"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "percent",
+            "name": "할인율",
+            "field": "percent"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "r1",
+            "amount": "< 30000",
+            "isFirstPurchase": "",
+            "isBirthMonth": "",
+            "percent": "0"
+          },
+          {
+            "_id": "r2",
+            "amount": ">= 30000",
+            "isFirstPurchase": "",
+            "isBirthMonth": "true",
+            "percent": "20"
+          },
+          {
+            "_id": "r3",
+            "amount": ">= 30000",
+            "isFirstPurchase": "true",
+            "isBirthMonth": "false",
+            "percent": "10"
+          },
+          {
+            "_id": "r4",
+            "amount": ">= 30000",
+            "isFirstPurchase": "false",
+            "isBirthMonth": "false",
+            "percent": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "name": "결과",
+      "type": "outputNode",
+      "position": {
+        "x": 600,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-table",
+      "sourceId": "input",
+      "targetId": "table",
+      "type": "edge"
+    },
+    {
+      "id": "table-output",
+      "sourceId": "table",
+      "targetId": "output",
+      "type": "edge"
+    }
+  ],
+  "allInOne": {
+    "name": "쿠폰 할인",
+    "usedBy": ["server"],
+    "conditions": [
+      {
+        "field": "amount",
+        "name": "주문 금액",
+        "type": "integer",
+        "min": 0
+      },
+      {
+        "field": "isFirstPurchase",
+        "name": "첫 구매",
+        "type": "boolean"
+      },
+      {
+        "field": "isBirthMonth",
+        "name": "생일인 달",
+        "type": "boolean"
+      }
+    ],
+    "results": [
+      {
+        "field": "percent",
+        "name": "할인율",
+        "type": "integer",
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "citations": {
+      "r1": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "쿠폰은 주문 금액이 3만 원 이상일 때만 쓸 수 있다."
+        }
+      ],
+      "r2": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "생일인 달에는 20% 할인한다."
+        },
+        {
+          "spec": "specs/coupon.md",
+          "text": "첫 구매이면서 생일인 달이면 20%만 할인한다."
+        }
+      ],
+      "r3": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "첫 구매는 10% 할인한다."
+        }
+      ],
+      "r4": [
+        {
+          "spec": "specs/coupon.md",
+          "text": "첫 구매는 10% 할인한다."
+        },
+        {
+          "spec": "specs/coupon.md",
+          "text": "생일인 달에는 20% 할인한다."
+        }
+      ]
+    }
+  }
+}

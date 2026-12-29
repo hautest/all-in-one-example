@@ -1,0 +1,28 @@
+{
+  "codebases": [
+    {
+      "name": "server",
+      "path": "codes/server",
+      "language": "typescript",
+      "entries": ["src/index.ts"],
+      "install": "npm ci",
+      "typecheck": "npm run typecheck",
+      "test": "npm test"
+    },
+    {
+      "name": "web",
+      "path": "codes/web",
+      "language": "typescript",
+      "entries": ["src/index.tsx"],
+      "install": "npm ci",
+      "typecheck": "npm run typecheck",
+      "test": "npm test"
+    }
+  ],
+  "storybook": {
+    "path": "designs",
+    "install": "npm ci",
+    "command": "npm run storybook -- --port 6106",
+    "port": 6106
+  }
+}

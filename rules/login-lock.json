@@ -1,0 +1,167 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "input",
+      "name": "조건",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "table",
+      "name": "로그인 잠금",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "isLocked",
+            "name": "잠겨 있음",
+            "field": "isLocked"
+          },
+          {
+            "id": "isPasswordCorrect",
+            "name": "비밀번호가 맞음",
+            "field": "isPasswordCorrect"
+          },
+          {
+            "id": "failures",
+            "name": "지금까지 연속으로 틀린 횟수",
+            "field": "failures"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "outcome",
+            "name": "결과",
+            "field": "outcome"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "r1",
+            "isLocked": "true",
+            "isPasswordCorrect": "",
+            "failures": "",
+            "outcome": "\"잠김\""
+          },
+          {
+            "_id": "r2",
+            "isLocked": "false",
+            "isPasswordCorrect": "true",
+            "failures": "",
+            "outcome": "\"로그인\""
+          },
+          {
+            "_id": "r3",
+            "isLocked": "false",
+            "isPasswordCorrect": "false",
+            "failures": "< 4",
+            "outcome": "\"거부\""
+          },
+          {
+            "_id": "r4",
+            "isLocked": "false",
+            "isPasswordCorrect": "false",
+            "failures": ">= 4",
+            "outcome": "\"잠금\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "name": "결과",
+      "type": "outputNode",
+      "position": {
+        "x": 600,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-table",
+      "sourceId": "input",
+      "targetId": "table",
+      "type": "edge"
+    },
+    {
+      "id": "table-output",
+      "sourceId": "table",
+      "targetId": "output",
+      "type": "edge"
+    }
+  ],
+  "allInOne": {
+    "name": "로그인 잠금",
+    "usedBy": ["server"],
+    "pass": {
+      "field": "outcome",
+      "value": "로그인"
+    },
+    "conditions": [
+      {
+        "field": "isLocked",
+        "name": "잠겨 있음",
+        "type": "boolean"
+      },
+      {
+        "field": "isPasswordCorrect",
+        "name": "비밀번호가 맞음",
+        "type": "boolean"
+      },
+      {
+        "field": "failures",
+        "name": "지금까지 연속으로 틀린 횟수",
+        "type": "integer",
+        "min": 0
+      }
+    ],
+    "results": [
+      {
+        "field": "outcome",
+        "name": "결과",
+        "type": "enum",
+        "values": ["로그인", "거부", "잠금", "잠김"]
+      }
+    ],
+    "citations": {
+      "r1": [
+        {
+          "spec": "specs/login.md",
+          "text": "잠긴 동안에는 맞는 비밀번호를 넣어도 로그인할 수 없다."
+        }
+      ],
+      "r2": [
+        {
+          "spec": "specs/login.md",
+          "text": "비밀번호가 맞으면 로그인한다."
+        }
+      ],
+      "r3": [
+        {
+          "spec": "specs/login.md",
+          "text": "비밀번호가 맞으면 로그인한다."
+        },
+        {
+          "spec": "specs/login.md",
+          "text": "비밀번호를 5번 연속으로 틀리면 계정을 10분 동안 잠근다."
+        }
+      ],
+      "r4": [
+        {
+          "spec": "specs/login.md",
+          "text": "비밀번호를 5번 연속으로 틀리면 계정을 10분 동안 잠근다."
+        }
+      ]
+    }
+  }
+}
