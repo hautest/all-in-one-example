@@ -57,14 +57,14 @@
             "amount": ">= 50000",
             "isFirstPurchase": "true",
             "isBirthMonth": "true",
-            "percent": "20"
+            "percent": "25"
           },
           {
             "_id": "r3",
             "amount": ">= 50000",
             "isFirstPurchase": "false",
             "isBirthMonth": "true",
-            "percent": "20"
+            "percent": "25"
           },
           {
             "_id": "r4",
@@ -153,11 +153,7 @@
         },
         {
           "spec": "specs/coupon.md",
-          "text": "생일인 달에는 20% 할인한다."
-        },
-        {
-          "spec": "specs/coupon.md",
-          "text": "첫 구매이면서 생일인 달이면 20%만 할인한다."
+          "text": "첫 구매이면서 생일인 달이면 25%만 할인한다."
         }
       ],
       "r3": [
@@ -167,7 +163,7 @@
         },
         {
           "spec": "specs/coupon.md",
-          "text": "생일인 달에는 20% 할인한다."
+          "text": "생일인 달에는 25% 할인한다."
         }
       ],
       "r4": [
@@ -183,15 +179,11 @@
       "r5": [
         {
           "spec": "specs/coupon.md",
-          "text": "쿠폰은 주문 금액이 5만 원 이상일 때만 쓸 수 있다."
-        },
-        {
-          "spec": "specs/coupon.md",
           "text": "첫 구매는 10% 할인한다."
         },
         {
           "spec": "specs/coupon.md",
-          "text": "생일인 달에는 20% 할인한다."
+          "text": "생일인 달에는 25% 할인한다."
         }
       ]
     }
